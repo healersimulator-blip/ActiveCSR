@@ -227,7 +227,11 @@ border-radius:7px;padding:6px 10px;font-size:12px;margin-top:8px;display:none}
     • <b>B14 — Reload provokes AoO</b>: loading a crossbow while threatened now triggers an AoO.<br>
     • <b>B15 — Spell DC display</b>: fixed operator-precedence bug in the Spell Command metrics.<br>
     • <b>B16 — Missing dexMod on soldier</b>: ranged attack bonus was computing as <b>NaN</b> because the soldier object never had a <code>dexMod</code> field (pre-existing bug). Now populated from the unit's Dex modifier so ranged attacks roll and resolve correctly.<br>
-    • <b>I1–I5 — Base-touch formation AI</b>: units now (1) <b>wheel</b> toward the enemy via a <code>facing</code> angle so their frontage aligns, (2) advance until the <b>front-rank centroid</b> of the enemy unit is at base-touch distance instead of halting on the first 1–2 edge contacts, (3) <b>don't halt the whole formation</b> when only a fraction of the front rank is engaged (30% threshold for dense, 75% for skirmish), (4) <b>fill gaps</b> in the front line automatically as rear ranks advance to the frontmost empty slot in their file, and (5) <b>envelop</b> the enemy flanks when in skirmish (spacing=10) by aiming for perpendicular offset positions split left/right by file parity.
+    • <b>I1–I5 — Base-touch formation AI</b>: units now (1) <b>wheel</b> toward the enemy via a <code>facing</code> angle so their frontage aligns, (2) advance until the <b>front-rank centroid</b> of the enemy unit is at base-touch distance instead of halting on the first 1–2 edge contacts, (3) <b>don't halt the whole formation</b> when only a fraction of the front rank is engaged (30% threshold for dense, 75% for skirmish), (4) <b>fill gaps</b> in the front line automatically as rear ranks advance to the frontmost empty slot in their file, and (5) <b>envelop</b> the enemy flanks when in skirmish (spacing=10) by aiming for perpendicular offset positions split left/right by file parity.<br>
+    • <b>C1 — AoO provocation corrected</b>: any movement that is <b>not a 5-ft step</b> while inside an enemy's threatened area now provokes (lateral shuffles and advancing deeper included — not just retreats). Models prefer a cautious 5-ft step into contact and only accept a provoking full move when the step cannot reach a foe. Every enemy threatening the origin square gets one AoO.<br>
+    • <b>C2 — Envelop flanks (unit order)</b>: per-unit toggle. When the unit's front is wider than the enemy's, soldiers in the excess files sweep around the enemy flank (perpendicular offset past the foe's frontage edge) instead of idling opposite nothing. Also gates the skirmish file-parity envelop.<br>
+    • <b>C3 — Reform front (unit order)</b>: per-unit toggle. The unit's anchor advances at <b>half speed</b>, leaving every model movement surplus to close files and re-establish the front after casualties (at full speed the formation is stationary relative to its own slots, so gaps never heal).<br>
+    • <b>C4 — Cavalry as combined mount + rider</b>: mounted units have separate <b>RIDER</b> and <b>MOUNT</b> stat cards (mount HP, barding, natural armor, speed). Melee attacks strike the mount's own AC & HP (toggleable); ranged fire and area spells still target the rider. A slain mount leaves the rider <b>dismounted</b> at base speed (lance doubling lost). Large footprint → enforced 10-ft spacing and a double-size token (rider shown as an inner pip).
     </div></div>
   <div class="card"><h3>PF1e Rule Interpretations (RAW toggles)</h3><div class="grid3" id="rulesGrid"></div></div>
   <div class="card"><h3>Key RAW notes</h3>
@@ -243,7 +247,10 @@ border-radius:7px;padding:6px 10px;font-size:12px;margin-top:8px;display:none}
     • Iterative attacks at BAB +6/+11/+16 (+1 attack per +5 BAB after the first; capped at 4 at BAB +16). Haste adds one extra attack at full BAB on a full attack. Nat 1/20 rules apply on attacks and saving throws.<br>
     • <b>Lances</b> deal double damage when used from the back of a charging mount (cavalry preset). Mounted soldiers can wield a lance one-handed.<br>
     • <b>Point-Blank Shot</b>: +1 attack AND +1 damage within 30 ft. <b>Rapid Shot</b>: +1 attack at −2 to all (full attack only; only a 5-ft step afterwards). <b>Rapid Reload</b>: reduces crossbow reload action grade by one step.<br>
-    • <b>Spacing & lateral slide</b>: each soldier occupies one 5-ft square; movement is collision-aware. When the square ahead is blocked, a soldier slides around it (±29°/±57°/±90° fan, greedy toward the goal, deterministic tie-break) so ranks keep spacing, flow past obstacles, and wider formations envelop narrower enemy flanks.
+    • <b>Spacing & lateral slide</b>: each soldier occupies one 5-ft square (Large creatures & mounted cavalry occupy 10-ft squares); movement is collision-aware. When the square ahead is blocked, a soldier slides around it (±29°/±57°/±90° fan, greedy toward the goal, deterministic tie-break) so ranks keep spacing, flow past obstacles, and wider formations envelop narrower enemy flanks.<br>
+    • <b>Attacks of opportunity</b>: RAW — provoked by <b>any</b> movement that is not a 5-ft step while inside a threatened area, whether retreating OR moving laterally. Each enemy threatening the origin square gets one AoO. Thinking soldiers take a 5-ft step when it reaches contact and only accept a provoking full move when there is no other option.<br>
+    • <b>Mounted cavalry</b>: a combined mount + rider entity. The rider has their own stat card; the mount has HP, barding + natural armor (its own AC) and provides the unit's speed. Melee blows strike the mount; archery and area spells strike the rider. When the mount falls, the rider fights on foot at base speed and the lance loses its mounted doubling. Large footprint forces 10-ft spacing and a double-size battlefield token.<br>
+    • <b>Unit orders</b>: <b>Envelop</b> — excess files of a wider front sweep around the enemy's flanks. <b>Reform front</b — cautious half-speed advance so survivors can close files and re-establish the line after losses.
     </div></div>
 </div>
 
@@ -306,7 +313,8 @@ const PRESETS={
  elite:{label:"Elite Swordsmen",count:40,front:10,spacing:5,beh:"advance",melee:"longsword",ranged:null,
    p:{hp:34,bab:6,str:16,dex:14,armor:7,shield:2,nat:0,ref:5,fort:6,will:4,spd:20,size:0},feats:{}},
  cavalry:{label:"Mounted Shock Cavalry",count:30,front:6,spacing:10,beh:"advance",melee:"lance",ranged:null,mounted:true,
-   p:{hp:45,bab:4,str:18,dex:12,armor:6,shield:2,nat:0,ref:3,fort:6,will:2,spd:50,size:1},feats:{}},
+   p:{hp:20,bab:4,str:14,dex:14,armor:5,shield:2,nat:0,ref:3,fort:5,will:2,spd:30,size:0},
+   mount:{hp:24,armor:2,nat:4,spd:50},feats:{}},
  ogres:{label:"Ogre Brutes",count:20,front:5,spacing:10,beh:"advance",melee:"ogreclub",ranged:null,
    p:{hp:45,bab:4,str:21,dex:10,armor:4,shield:0,nat:2,ref:3,fort:7,will:3,spd:40,size:1},feats:{}}
 };
@@ -353,6 +361,7 @@ const RULES_DEF=[
  ["tentSingle","Tentacles: single CMB roll/round","RAW: one roll vs all targets; off = individual rolls",true],
  ["hasteExtra","Haste extra attack","grants one extra attack at full BAB on a full attack (RAW)",true],
  ["lanceMounted","Lance double damage on mounted charge","×2 lance damage when charging from a mount (RAW)",true],
+ ["cavTargetMount","Melee attacks target the mount","vs mounted foes, melee strikes the mount's AC/HP (archers still aim for the rider); a slain mount leaves the rider dismounted at base speed",true],
  ["baseTouch","Base-touch formation AI","units wheel toward enemy, halt on front-rank saturation (not first contact), rear ranks fill gaps, skirmish envelops",true]
 ];
 /* ================= 2. STATE ================= */
@@ -423,6 +432,9 @@ function createBattle(cfg,seed,silent){
    const ac=10+u.p.armor+u.p.shield+u.p.nat+dm-(u.p.size?1:0);
    const natural=u.p.size?10:5;
    const mW=W[u.melee], reachW=mW&&mW.rw;
+   // C4: mounted units are combined mount+rider entities with separate pools
+   const mnt=u.mount||{hp:0,armor:0,nat:0,spd:u.p.spd};
+   const mountAc=10+mnt.armor+mnt.nat;
    const ru={army:ai,cfg:u,anchor:{x:ax,y:ay},dir,F,spacing:sp,facing:0,soldiers:[]};
    b.units.push(ru);
    for(let i=0;i<u.count;i++){
@@ -431,8 +443,10 @@ function createBattle(cfg,seed,silent){
     const y=Math.max(4,Math.min(cfg.world.h-4,ay+(f-(F-1)/2)*sp));
     const s={id:b.soldiers.length,army:ai,unit:u,unitName:u.preset,slot:{f,l},ru,x,y,sx:x,sy:y,
      hp:u.p.hp,maxHp:u.p.hp,bab:u.p.bab,str:u.p.str,dex:u.p.dex,strMod:pm,dexMod:dm,ref:u.p.ref,fort:u.p.fort,will:u.p.will,
-     ac,baseAc:ac,speed:u.p.spd,size:u.p.size,sizeMod:u.p.size?-1:0,reach:natural*(reachW?2:1),
-     beh:u.beh,feats:u.feats||{},meleeW:u.melee,rangedW:u.ranged,mounted:!!u.mounted,reload:"ready",noMove:false,slid:false,
+     ac,baseAc:ac,speed:u.mounted?mnt.spd:u.p.spd,riderSpeed:u.p.spd,size:u.p.size,sizeMod:u.p.size?-1:0,reach:natural*(reachW?2:1),
+     beh:u.beh,feats:u.feats||{},meleeW:u.melee,rangedW:u.ranged,mounted:!!u.mounted,
+     mountHp:u.mounted?mnt.hp:0,mountMaxHp:u.mounted?mnt.hp:0,mountAc:u.mounted?mountAc:0,
+     reload:"ready",noMove:false,slid:false,
      states:{entangled:null,grappled:null},haste:0,bless:0,dead:false,deathRound:0,deathCause:"",
      dmg:0,kills:0,movedFt:0,charging:false,log:[]};
     b.soldiers.push(s);ru.soldiers.push(s);
@@ -581,6 +595,11 @@ function moveUnits(b,side){
   const alive=ru.soldiers.filter(s=>!s.dead);
   if(!alive.length)continue;
   const beh=ru.cfg.beh, isRanged=!!ru.cfg.ranged;
+  // C3 "Reform front" order: the anchor advances at HALF speed so every model
+  // keeps a movement surplus it can spend closing files and re-establishing
+  // the front after casualties (a full-speed advance leaves ranks stationary
+  // relative to their slots, so gaps never heal).
+  const advSpd=ru.cfg.reform?Math.max(5,Math.round(ru.cfg.p.spd*0.5)):ru.cfg.p.spd;
   // Nearest enemy soldier (for ranged-targeting & fallback)
   let nearest=null,nd=Infinity;
   for(const e of b.soldiers){if(e.dead||e.army===side)continue;
@@ -618,7 +637,7 @@ function moveUnits(b,side){
    // next living enemies. Without this, the unit gets trapped at a phantom
    // line where dead enemies used to be.
    if(sat<resumeThreshold)minDist=0;
-   const step=Math.min(ru.cfg.p.spd, Math.max(0, d-minDist));
+   const step=Math.min(advSpd, Math.max(0, d-minDist));
    // WHEEL toward the enemy ONLY during the approach (d>60). Once close, hold
    // the current facing so rear ranks don't swirl around the anchor.
    if(d>60&&eu){
@@ -635,7 +654,7 @@ function moveUnits(b,side){
    const dx=nearest.x-ru.anchor.x,dy=nearest.y-ru.anchor.y;
    const d=Math.hypot(dx,dy);
    if(d<1)continue;
-   const step=Math.min(ru.cfg.p.spd,d);
+   const step=Math.min(advSpd,d);
    ru.anchor.x+=dx/d*step;ru.anchor.y+=dy/d*step;
   }
  }
@@ -688,7 +707,11 @@ function applyDamage(b,s,dmg,cause,attacker){
   slog(b,s,`R${b.round}: killed by ${cause} (${dmg})`);}
 }
 function meleeAttack(b,s,t,bonus,label){
- const roll=d20(b);const nat=roll;const ac=acEff(t);
+ const roll=d20(b);const nat=roll;
+ // C4: melee blows against a mounted soldier strike the MOUNT — its own AC
+ // and HP pool. (Ranged fire and area spells still aim at the rider.)
+ const hitMount=t.mounted&&t.mountHp>0&&R().cavTargetMount;
+ const ac=hitMount?t.mountAc:acEff(t);
  let hit=false;
  if(R().natRules&&nat===1)hit=false;
  else if(R().natRules&&nat===20)hit=true;
@@ -704,6 +727,17 @@ function meleeAttack(b,s,t,bonus,label){
    if((R().natRules&&c===20)||c+bonus>=ac)crit=true;}}
  if(crit)dmg*=w.m;
  dmg=Math.max(1,Math.floor(dmg));
+ if(hitMount){
+  t.mountHp-=dmg;s.dmg+=dmg;
+  log(b,b.round,"melee",`${label}: #${s.id} ${w.n} strikes #${t.id}'s MOUNT (AC ${ac}) — ${dmg}${crit?" (CRIT!)":""}`);
+  slog(b,s,`R${b.round}: hit mount for ${dmg}${crit?" CRIT":""}`);
+  if(t.mountHp<=0){
+   t.mountHp=0;t.mounted=false;t.speed=t.riderSpeed;
+   log(b,b.round,"death",`🐎 #${t.id}'s mount is slain — the rider fights on foot! (speed ${t.speed} ft, lance no longer doubled)`);
+   slog(b,t,`R${b.round}: mount slain — dismounted`);
+  }else slog(b,t,`R${b.round}: mount took ${dmg} (${t.mountHp}/${t.mountMaxHp} left)`);
+  return;
+ }
  log(b,b.round,"melee",`${label}: #${s.id} ${w.n} rolls ${roll}+${bonus} vs AC ${ac} — HIT ${dmg}${crit?" (CRIT!)":""}`);
  slog(b,s,`R${b.round}: hit ${w.n} for ${dmg}${crit?" CRIT":""}`);slog(b,t,`R${b.round}: took ${dmg} from ${w.n}`);
  applyDamage(b,t,dmg,w.n,s);
@@ -864,7 +898,7 @@ function soldierTurn(b,s){
  //    caused by casualties (reinforces the line instead of piling up behind it).
  //  • Legacy (baseTouch off): move toward the static formation slot (original behavior).
  let mt_x, mt_y;
- const isSkirmish=R().baseTouch&&s.ru.spacing===10;
+ const isSkirmish=R().baseTouch&&s.ru.spacing===10&&s.ru.cfg.envelop!==false;
  if(isSkirmish&&ne){
   const ang=Math.atan2(ne.y-s.y, ne.x-s.x);
   const side=(s.slot.f%2===0)?1:-1;        // even files go left, odd files go right
@@ -874,6 +908,28 @@ function soldierTurn(b,s){
   mt_x=ne.x - Math.cos(ang)*desiredDist - Math.sin(ang)*offset*side;
   mt_y=ne.y - Math.sin(ang)*desiredDist + Math.cos(ang)*offset*side;
  }else if(R().baseTouch){
+  // C2 "Envelop" order (dense): when OUR front is wider than the enemy's,
+  // soldiers in the excess files (files beyond the enemy's frontage) wrap
+  // around the nearest enemy flank instead of idling opposite nothing.
+  let flanked=false;
+  if(s.ru.cfg.envelop!==false){
+   const eu2=nearestEnemyUnit(b,s.ru);
+   if(eu2&&eu2.unit){
+    const ourHalf=(s.ru.F*s.ru.spacing)/2;
+    const foeHalf=(eu2.unit.F*eu2.unit.spacing)/2;
+    const fo=(s.slot.f-(s.ru.F-1)/2)*s.ru.spacing;   // own front offset (ft)
+    if(ourHalf>foeHalf+2&&Math.abs(fo)>foeHalf){
+     const ax=eu2.x-s.ru.anchor.x, ay=eu2.y-s.ru.anchor.y;
+     const al=Math.hypot(ax,ay)||1;
+     const px=-ay/al, py=ax/al;                       // perpendicular to approach axis
+     const sgn=fo>0?1:-1;                             // right files sweep right, left files left
+     mt_x=eu2.x+px*sgn*(foeHalf+2);
+     mt_y=eu2.y+py*sgn*(foeHalf+2);
+     flanked=true;
+    }
+   }
+  }
+  if(!flanked){
   const slot=effectiveSlotPos(b,s);
   mt_x=slot.x; mt_y=slot.y;
   // LATERAL SLIDE: if this soldier is at the effective front (targetL===0) but
@@ -889,42 +945,47 @@ function soldierTurn(b,s){
    mt_x=ne.x - Math.cos(ang)*dist;
    mt_y=ne.y - Math.sin(ang)*dist;
   }
+  }
  }else{
   const slot=slotPos(s.ru,s.slot);
   mt_x=slot.x; mt_y=slot.y;
  }
- // AoO for movement: record whether the soldier STARTS in a threatened square.
- // In PF1e, moving OUT of a threatened square provokes an attack of opportunity
- // (unless it's a 5-ft step — moved ≤ 5ft). Moving WITHIN threatened squares
- // (staying in reach) does NOT provoke. We check the "was threatened → not
- // threatened" transition after the move and provoke one AoO from the nearest
- // enemy who was threatening them at the start.
+ // C1 — RAW correction: an attack of opportunity is provoked by ANY movement
+ // that is not a 5-ft step while inside an enemy's threatened area — lateral
+ // shuffles and advancing deeper included, not just retreats. Soldiers with
+ // human-level caution therefore PREFER a 5-ft step: if a 5-ft step reaches
+ // melee contact (or is the whole trip), they take it — it provokes nothing.
+ // Only when the step cannot reach a foe do they accept a full provoking move.
  const wasThreatened = R().aoo && !s.dead && (function(){
    for(const e of b.soldiers){if(e.dead||e.army===s.army)continue;
     if(Math.hypot(e.x-s.x,e.y-s.y)<=e.reach)return true;}
    return false;
  })();
+ let moveBudget=effSpeed(b,s);
+ if(wasThreatened){
+  const dT=Math.hypot(mt_x-s.x,mt_y-s.y);
+  const ux=(mt_x-s.x)/(dT||1), uy=(mt_y-s.y)/(dT||1);
+  const sx5=s.x+ux*Math.min(5,dT), sy5=s.y+uy*Math.min(5,dT);
+  let stepSuffices=dT<=5;                       // the whole trip IS a 5-ft step
+  if(!stepSuffices){                            // does the step land in contact?
+   for(const e of b.soldiers){if(e.dead||e.army===s.army)continue;
+    if(Math.hypot(e.x-sx5,e.y-sy5)<=s.reach){stepSuffices=true;break;}}
+  }
+  if(stepSuffices)moveBudget=5;                 // cautious 5-ft step — no AoO
+ }
  const oldX=s.x, oldY=s.y;
- moveTowardPoint(b,s,mt_x,mt_y,effSpeed(b,s),ne);
+ moveTowardPoint(b,s,mt_x,mt_y,moveBudget,ne);
  const movedFt=Math.hypot(s.x-oldX, s.y-oldY);
  if(wasThreatened && movedFt>5 && !s.dead){
-  // Did we leave all threatened squares?
-  let stillThreatened=false;
-  for(const e of b.soldiers){if(e.dead||e.army===s.army)continue;
-   if(Math.hypot(e.x-s.x,e.y-s.y)<=e.reach){stillThreatened=true;break;}}
-  if(!stillThreatened){
-   // Provoked! Find the nearest enemy who was threatening at the start (within
-   // reach of the OLD position) and have them take the AoO.
-   let attacker=null, bd=Infinity;
-   for(const e of b.soldiers){if(e.dead||e.army===s.army)continue;
-    const d=Math.hypot(e.x-oldX,e.y-oldY);
-    if(d<=e.reach && d<bd){bd=d;attacker=e;}}
-   if(attacker){
-    log(b,b.round,"melee",`⟲ AoO: #${attacker.id} strikes #${s.id} for leaving melee reach!`);
-    aooAttack(b, attacker, s);
-    if(s.dead)return;
-   }
-  }
+  // Provoked: every enemy threatening the OLD position gets one AoO (RAW —
+  // leaving a threatened square provokes once per enemy, whether the mover
+  // retreats OR slides laterally within reach).
+  log(b,b.round,"melee",`⟲ #${s.id} moves ${Math.round(movedFt)} ft inside a threatened area — not a 5-ft step, AoOs provoked!`);
+  for(const e of b.soldiers){if(e.dead||e.army===s.army||s.dead)continue;
+   if(Math.hypot(e.x-oldX,e.y-oldY)<=e.reach){
+    aooAttack(b,e,s);
+   }}
+  if(s.dead)return;
  }
  // attack if now in reach (charge only if straight-line ≥10 ft, no slide)
  const t2=nearestEnemy(b,s,s.reach);
@@ -1102,8 +1163,16 @@ function draw(){
    if(cx<-10||cy<-10||cx>w+10||cy>h+10)continue;
    if(s.dead){ctx.strokeStyle="rgba(100,116,139,0.5)";ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(cx-2,cy-2);ctx.lineTo(cx+2,cy+2);ctx.moveTo(cx+2,cy-2);ctx.lineTo(cx-2,cy+2);ctx.stroke();continue;}
+   // C4: Large footprint (mounted with a live mount, or a Large creature)
+   // renders as a double-size token; cavalry show the rider as an inner pip
+   const big=s.size===1||(s.mounted&&s.mountHp>0);
+   const rr=Math.max(2,1.8*view.zoom*(big?2:1));
    ctx.fillStyle=s.army===0?"#f87171":"#60a5fa";
-   ctx.beginPath();ctx.arc(cx,cy,Math.max(2,1.8*view.zoom),0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.fill();
+   if(s.mounted&&s.mountHp>0){
+    ctx.fillStyle=s.army===0?"#7f1d1d":"#1e3a8a";
+    ctx.beginPath();ctx.arc(cx,cy,Math.max(1.2,rr*0.45),0,7);ctx.fill();
+   }
    if(s.states.entangled!=null){ctx.strokeStyle="#f97316";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,Math.max(3,2.6*view.zoom),0,7);ctx.stroke();}
    if(s.states.grappled!=null){ctx.strokeStyle="#c084fc";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,Math.max(4,3.4*view.zoom),0,7);ctx.stroke();}
    if(s.reload==="spent"&&s.rangedW){ctx.fillStyle="#fbbf24";ctx.fillRect(cx-1,cy-5,2,2);}
@@ -1182,7 +1251,7 @@ function renderInspector(s){
  if(s.dead)states.push('<span class="badge b-gray">DEAD ('+s.deathCause+')</span>');
  if(s.charging)states.push('<span class="badge b-orange">CHARGING</span>');
  if(s.slid)states.push('<span class="badge b-gray">SLID</span>');
- if(s.mounted)states.push('<span class="badge b-purple">MOUNTED</span>');
+ if(s.mountMaxHp>0)states.push(s.mountHp>0?('<span class="badge b-purple">MOUNTED • mount '+s.mountHp+'/'+s.mountMaxHp+'</span>'):'<span class="badge b-gray">DISMOUNTED</span>');
  const sizeLabel=s.size===1?"Large":s.size===0?"Medium":"Small";
  el.innerHTML=`
  <div class="row"><span class="badge ${s.army===0?"b-red":"b-blue"}">${B.armies[s.army].name}</span><b>${PRESETS[s.unitName].label} #${s.id}</b></div>
@@ -1195,6 +1264,7 @@ function renderInspector(s){
   <span>AC (eff)</span><span>${acEff(s)} (base ${s.ac})</span><span>CMD</span><span>${cmdEff(s)}</span>
   <span>Ref / Fort / Will</span><span>${refEff(s)} / ${s.fort} / ${s.will}</span><span>Speed</span><span>${s.speed} ft${s.haste>0?" (+30 hasted)":""}</span>
   <span>Melee</span><span>${W[s.meleeW].n} (reach ${s.reach} ft${s.mounted&&W[s.meleeW].n==="Lance"?" • mounted":""})</span><span>Ranged</span><span>${s.rangedW?W[s.rangedW].n+" ("+W[s.rangedW].rng+" ft inc., max "+(W[s.rangedW].rng*10)+" ft)":"—"}</span>
+  <span>Mount</span><span>${s.mountMaxHp>0?(s.mountHp>0?("warhorse — HP "+s.mountHp+"/"+s.mountMaxHp+" • AC "+s.mountAc+" • speed "+s.speed+" ft"):"slain — fighting on foot (speed "+s.speed+" ft)"):"—"}</span>
   <span>Position</span><span>(${Math.round(s.x)}, ${Math.round(s.y)}) • rank ${s.slot.l+1}, file ${s.slot.f+1}</span>
   <span>Kills / Dmg dealt</span><span>${s.kills} / ${s.dmg}</span>
  </div>
@@ -1232,7 +1302,7 @@ cv.addEventListener("mousemove",e=>{
  const tt=$("tooltip");
  if(best){tt.style.display="block";tt.style.left=(e.clientX+14)+"px";tt.style.top=(e.clientY+10)+"px";
   tt.innerHTML=`<b>${PRESETS[best.unitName].label} #${best.id}</b> <span class="badge ${best.army===0?"b-red":"b-blue"}">${B.armies[best.army].name}</span><br>
-  HP ${Math.max(0,best.hp)}/${best.maxHp} • AC ${acEff(best)}${best.states.entangled!=null?" • <span style='color:#fdba74'>ENTANGLED</span>":""}${best.states.grappled!=null?" • <span style='color:#c084fc'>GRAPPLED</span>":""}${best.reload==="spent"?" • <span style='color:#fbbf24'>RELOADING</span>":""}<br>
+  HP ${Math.max(0,best.hp)}/${best.maxHp} • AC ${acEff(best)}${best.states.entangled!=null?" • <span style='color:#fdba74'>ENTANGLED</span>":""}${best.states.grappled!=null?" • <span style='color:#c084fc'>GRAPPLED</span>":""}${best.reload==="spent"?" • <span style='color:#fbbf24'>RELOADING</span>":""}${best.mountMaxHp>0?(best.mountHp>0?" • <span style='color:#c084fc'>MOUNT "+best.mountHp+"/"+best.mountMaxHp+"</span>":" • <span style='color:#94a3b8'>DISMOUNTED</span>"):""}<br>
   <span style="color:#94a3b8">${best.rangedW?W[best.rangedW].n:"melee"} • click to inspect</span>`;}
  else tt.style.display="none";
 });
@@ -1329,11 +1399,15 @@ function renderFormationsQuick(){
     <select class="fq-form" title="formation preset">${Object.keys(FORMATIONS).map(k=>`<option value="${k}" ${detectFormation(u)===k?"selected":""}>${FORMATIONS[k].label}</option>`).join("")}<option value="custom" ${detectFormation(u)==="custom"?"selected":""}>Custom</option></select>
     <input type="number" class="fq-front" value="${u.front}" min="1" max="200" style="width:52px" title="frontage (files)">
     <select class="fq-sp" title="spacing"><option value="5" ${u.spacing===5?"selected":""}>5ft</option><option value="10" ${u.spacing===10?"selected":""}>10ft</option></select>
-    <select class="fq-beh" title="orders"><option value="advance" ${u.beh==="advance"?"selected":""}>advance</option><option value="hold" ${u.beh==="hold"?"selected":""}>hold</option></select>`;
+    <select class="fq-beh" title="orders"><option value="advance" ${u.beh==="advance"?"selected":""}>advance</option><option value="hold" ${u.beh==="hold"?"selected":""}>hold</option></select>
+    <label title="Envelop flanks — excess files wrap the enemy edge"><input type="checkbox" class="fq-env" ${u.envelop!==false?"checked":""}> env</label>
+    <label title="Reform front — half-speed advance, models re-establish the line"><input type="checkbox" class="fq-ref" ${u.reform?"checked":""}> ref</label>`;
    const apply=()=>{
     u.front=Math.max(1,parseInt(row.querySelector(".fq-front").value)||1);
     u.spacing=parseInt(row.querySelector(".fq-sp").value);
     u.beh=row.querySelector(".fq-beh").value;
+    u.envelop=row.querySelector(".fq-env").checked;
+    u.reform=row.querySelector(".fq-ref").checked;
     row.querySelector(".fq-form").value=detectFormation(u);
     formationsChanged();};
    row.querySelector(".fq-form").addEventListener("change",e=>{
@@ -1376,11 +1450,21 @@ function renderArmies(){
      <label>Frontage</label><input type="number" class="u-front" value="${u.front}" min="1" max="200" style="width:56px">
      <label>Spacing</label><select class="u-sp"><option value="5" ${u.spacing===5?"selected":""}>5 ft (dense)</option><option value="10" ${u.spacing===10?"selected":""}>10 ft (skirmish)</option></select>
      <label>Orders</label><select class="u-beh"><option value="advance" ${u.beh==="advance"?"selected":""}>advance</option><option value="hold" ${u.beh==="hold"?"selected":""}>hold</option></select>
+     <label title="Excess files of a wider front wrap around the enemy's flanks"><input type="checkbox" class="u-env" ${u.envelop!==false?"checked":""}> Envelop</label>
+     <label title="Advance at half speed so models keep movement surplus to close files and re-establish the front after losses"><input type="checkbox" class="u-ref" ${u.reform?"checked":""}> Reform front</label>
     </div>
     <div class="row"><label>offsetX→</label><input type="number" class="u-ox" value="${u.ox}" style="width:60px">
      <label>offsetY</label><input type="number" class="u-oy" value="${u.oy}" style="width:60px"></div>
-    <div class="note">${lines} ranks × ${Math.min(u.front,u.count)} files • front ${(Math.min(u.front,u.count)*u.spacing)} ft wide • depth ${(lines*u.spacing)} ft</div>
+    <div class="row"><label><input type="checkbox" class="u-mtd" ${u.mounted?"checked":""}> Mounted unit (combined rider + mount)</label>
+     ${u.p.size===1?'<span class="note">Large creature — 10 ft footprint</span>':""}</div>
+    ${u.mounted?`<div class="row" style="border-left:2px solid var(--purple);padding-left:8px"><b style="color:var(--purple);font-size:12px">MOUNT</b>
+     <label>HP</label><input type="number" class="m-hp" value="${(u.mount&&u.mount.hp)||22}" style="width:56px">
+     <label>Barding</label><input type="number" class="m-armor" value="${(u.mount&&u.mount.armor)||2}" style="width:50px">
+     <label>Natural</label><input type="number" class="m-nat" value="${(u.mount&&u.mount.nat)||4}" style="width:50px">
+     <label>Speed</label><input type="number" class="m-spd" value="${(u.mount&&u.mount.spd)||50}" style="width:56px"></div>`:""}
+    <div class="note">${lines} ranks × ${Math.min(u.front,u.count)} files • front ${(Math.min(u.front,u.count)*u.spacing)} ft wide • depth ${(lines*u.spacing)} ft${(u.p.size===1||u.mounted)?" • Large footprint (10 ft spacing)":""}</div>
     <div class="stats">
+     ${u.mounted?'<div class="row"><b style="color:var(--blue);font-size:12px">RIDER</b> <span class="note">— mount card is above; a slain mount leaves the rider on foot at base speed</span></div>':""}
      <div class="row"><label>HP</label><input type="number" class="p-hp" value="${u.p.hp}" style="width:56px">
       <label>BAB</label><input type="number" class="p-bab" value="${u.p.bab}" style="width:50px">
       <label>Str</label><input type="number" class="p-str" value="${u.p.str}" style="width:50px">
@@ -1412,6 +1496,17 @@ function renderArmies(){
     u.front=parseInt(d.querySelector(".u-front").value)||1;
     u.spacing=parseInt(d.querySelector(".u-sp").value);
     u.beh=d.querySelector(".u-beh").value;
+    u.envelop=d.querySelector(".u-env").checked;
+    u.reform=d.querySelector(".u-ref").checked;
+    u.mounted=d.querySelector(".u-mtd").checked;
+    if(u.mounted){
+     u.mount=u.mount||{hp:22,armor:2,nat:4,spd:50};
+     const mh=d.querySelector(".m-hp");
+     if(mh){u.mount.hp=parseInt(mh.value)||1;
+      u.mount.armor=parseInt(d.querySelector(".m-armor").value)||0;
+      u.mount.nat=parseInt(d.querySelector(".m-nat").value)||0;
+      u.mount.spd=parseInt(d.querySelector(".m-spd").value)||30;}
+    }
     u.ox=parseInt(d.querySelector(".u-ox").value)||0;
     u.oy=parseInt(d.querySelector(".u-oy").value)||0;
     u.p.hp=parseInt(d.querySelector(".p-hp").value)||1;u.p.bab=parseInt(d.querySelector(".p-bab").value)||0;
@@ -1419,20 +1514,27 @@ function renderArmies(){
     u.p.spd=parseInt(d.querySelector(".p-spd").value)||30;u.p.armor=parseInt(d.querySelector(".p-armor").value)||0;
     u.p.shield=parseInt(d.querySelector(".p-shield").value)||0;u.p.nat=parseInt(d.querySelector(".p-nat").value)||0;
     u.p.size=parseInt(d.querySelector(".p-size").value)||0;
+    if(u.p.size===1||u.mounted)u.spacing=10;   // Large footprint → 10 ft squares
     u.p.ref=parseInt(d.querySelector(".p-ref").value)||0;u.p.fort=parseInt(d.querySelector(".p-fort").value)||0;
     u.p.will=parseInt(d.querySelector(".p-will").value)||0;
     u.melee=d.querySelector(".u-mw").value;u.ranged=d.querySelector(".u-rw").value||null;
     u.feats={preciseShot:d.querySelector(".f-ps").checked,rapidShot:d.querySelector(".f-rs").checked,
      rapidReload:d.querySelector(".f-rr").checked,pbs:d.querySelector(".f-pbs").checked};
     d.querySelector(".u-form").value=detectFormation(u);
+    d.querySelector(".u-sp").value=String(u.spacing);
     formationsChanged();
    };
    d.querySelectorAll("input,select").forEach(el=>{
     if(el.classList.contains("u-preset")){el.addEventListener("change",()=>{
      const pr=PRESETS[el.value];
      u.preset=el.value;u.p=clone(pr.p);u.feats=clone(pr.feats||{});u.melee=pr.melee;u.ranged=pr.ranged;
-     u.beh=pr.beh;u.count=pr.count;u.front=pr.front;u.spacing=pr.spacing;renderArmies();formationsChanged();});return;}
+     u.beh=pr.beh;u.count=pr.count;u.front=pr.front;u.spacing=pr.spacing;
+     u.mounted=!!pr.mounted;u.mount=clone(pr.mount||null);
+     u.envelop=pr.envelop!==false;u.reform=!!pr.reform;
+     if(u.p.size===1||u.mounted)u.spacing=10;
+     renderArmies();formationsChanged();});return;}
     if(el.classList.contains("u-form"))return;
+    if(el.classList.contains("u-mtd")){el.addEventListener("change",()=>{upd();renderArmies();});return;}
     el.addEventListener("change",upd);});
    box.appendChild(d);
   });
@@ -1470,9 +1572,10 @@ function drawPreview(){
    const ax=baseX+dir*u.ox,ay=S.world.h/2+u.oy;
    const F=Math.max(1,Math.min(u.front,u.count));
    g.fillStyle=ai===0?"#f87171":"#60a5fa";
+   const bigTok=(u.p.size===1)||u.mounted;   // Large footprint → bigger token
    for(let i=0;i<u.count;i++){const f=i%F,l=Math.floor(i/F);
     const x=ax-dir*l*u.spacing,y=ay+(f-(F-1)/2)*u.spacing;
-    g.beginPath();g.arc(ox+x*sc,oy+y*sc,Math.max(1.4,1.6*sc),0,7);g.fill();}
+    g.beginPath();g.arc(ox+x*sc,oy+y*sc,Math.max(1.4,1.6*sc*(bigTok?1.8:1)),0,7);g.fill();}
    g.fillStyle="rgba(226,232,240,0.8)";g.font="10px sans-serif";
    g.fillText(`${PRESETS[u.preset].label} ×${u.count}`,ox+(ax-15)*sc,oy+(ay-Math.ceil(u.count/F)*u.spacing/2-6)*sc);
   });
