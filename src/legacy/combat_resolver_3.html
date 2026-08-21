@@ -300,18 +300,18 @@ const W={
 };
 const PRESETS={
  militia:{label:"Conscript Militia",count:120,front:20,spacing:5,beh:"advance",melee:"spear",ranged:null,
-   p:{hp:9,bab:0,str:12,dex:12,armor:2,shield:0,nat:0,ref:1,fort:1,will:0,spd:30,size:0},feats:{}},
+   p:{hp:9,bab:0,str:12,dex:12,con:12,wis:9,armor:2,shield:0,nat:0,ref:1,fort:1,will:0,spd:30,size:0},feats:{}},
  regular:{label:"Regular Infantry",count:160,front:20,spacing:5,beh:"advance",melee:"longsword",ranged:null,
-   p:{hp:25,bab:2,str:14,dex:12,armor:5,shield:2,nat:0,ref:3,fort:4,will:1,spd:30,size:0},feats:{}},
+   p:{hp:25,bab:2,str:14,dex:12,con:12,wis:10,armor:5,shield:2,nat:0,ref:3,fort:4,will:1,spd:30,size:0},feats:{}},
  phalanx:{label:"Dwarven Heavy Phalanx",count:120,front:12,spacing:5,beh:"hold",melee:"longspear",ranged:null,
-   p:{hp:35,bab:3,str:16,dex:10,armor:7,shield:2,nat:0,ref:2,fort:6,will:3,spd:20,size:0},feats:{}},
+   p:{hp:35,bab:3,str:16,dex:10,con:14,wis:10,armor:7,shield:2,nat:0,ref:2,fort:6,will:3,spd:20,size:0},feats:{}},
  archers:{label:"Elven Archers",count:60,front:12,spacing:5,beh:"hold",melee:"dagger",ranged:"longbow",
-   p:{hp:18,bab:3,str:14,dex:16,armor:2,shield:0,nat:0,ref:6,fort:2,will:2,spd:30,size:0},
+   p:{hp:18,bab:3,str:14,dex:16,con:12,wis:12,armor:2,shield:0,nat:0,ref:6,fort:2,will:2,spd:30,size:0},
    feats:{preciseShot:true,rapidShot:true,pbs:true}},
  hxbow:{label:"Heavy Crossbow Detachment",count:60,front:12,spacing:5,beh:"hold",melee:"dagger",ranged:"heavyCrossbow",
-   p:{hp:15,bab:2,str:12,dex:14,armor:3,shield:0,nat:0,ref:4,fort:2,will:1,spd:30,size:0},feats:{}},
+   p:{hp:15,bab:2,str:12,dex:14,con:12,wis:10,armor:3,shield:0,nat:0,ref:4,fort:2,will:1,spd:30,size:0},feats:{}},
  elite:{label:"Elite Swordsmen",count:40,front:10,spacing:5,beh:"advance",melee:"longsword",ranged:null,
-   p:{hp:34,bab:6,str:16,dex:14,armor:7,shield:2,nat:0,ref:5,fort:6,will:4,spd:20,size:0},feats:{}},
+   p:{hp:34,bab:6,str:16,dex:14,con:14,wis:12,armor:7,shield:2,nat:0,ref:5,fort:6,will:4,spd:20,size:0},feats:{}},
  cavalry:{label:"Mounted Shock Cavalry",count:30,front:6,spacing:10,beh:"advance",melee:"lance",ranged:null,mounted:true,
    p:{hp:20,bab:4,str:14,dex:14,armor:5,shield:2,nat:0,ref:3,fort:5,will:2,spd:30,size:0},
    mount:{hp:24,armor:2,nat:4,spd:50},feats:{}},
@@ -361,7 +361,7 @@ const RULES_DEF=[
  ["tentSingle","Tentacles: single CMB roll/round","RAW: one roll vs all targets; off = individual rolls",true],
  ["hasteExtra","Haste extra attack","grants one extra attack at full BAB on a full attack (RAW)",true],
  ["lanceMounted","Lance double damage on mounted charge","×2 lance damage when charging from a mount (RAW)",true],
- ["cavTargetMount","Melee attacks target the mount","vs mounted foes, melee strikes the mount's AC/HP (archers still aim for the rider); a slain mount leaves the rider dismounted at base speed",true],
+ ["cavTargetMount","Random mount / rider targeting","each hit on a mounted soldier randomly strikes the mount (its own AC/HP) or the rider — 50/50; off = everything hits the rider. A slain mount leaves the rider dismounted at base speed",true],
  ["baseTouch","Base-touch formation AI","units wheel toward enemy, halt on front-rank saturation (not first contact), rear ranks fill gaps, skirmish envelops",true]
 ];
 /* ================= 2. STATE ================= */
