@@ -231,7 +231,8 @@ border-radius:7px;padding:6px 10px;font-size:12px;margin-top:8px;display:none}
     • <b>C1 — AoO provocation corrected</b>: any movement that is <b>not a 5-ft step</b> while inside an enemy's threatened area now provokes (lateral shuffles and advancing deeper included — not just retreats). Models prefer a cautious 5-ft step into contact and only accept a provoking full move when the step cannot reach a foe. Every enemy threatening the origin square gets one AoO.<br>
     • <b>C2 — Envelop flanks (unit order)</b>: per-unit toggle. When the unit's front is wider than the enemy's, soldiers in the excess files sweep around the enemy flank (perpendicular offset past the foe's frontage edge) instead of idling opposite nothing. Also gates the skirmish file-parity envelop.<br>
     • <b>C3 — Reform front (unit order)</b>: per-unit toggle. The unit's anchor advances at <b>half speed</b>, leaving every model movement surplus to close files and re-establish the front after casualties (at full speed the formation is stationary relative to its own slots, so gaps never heal).<br>
-    • <b>C4 — Cavalry as combined mount + rider</b>: mounted units have separate <b>RIDER</b> and <b>MOUNT</b> stat cards (mount HP, barding, natural armor, speed). Melee attacks strike the mount's own AC & HP (toggleable); ranged fire and area spells still target the rider. A slain mount leaves the rider <b>dismounted</b> at base speed (lance doubling lost). Large footprint → enforced 10-ft spacing and a double-size token (rider shown as an inner pip).
+    • <b>C4 — Cavalry as combined mount + rider</b>: mounted units have separate <b>RIDER</b> and <b>MOUNT</b> stat cards (mount HP, barding, natural armor, speed). Each hit strikes a <b>random</b> part of the pair — 50% the mount (its own AC & HP), 50% the rider (toggle <i>cavTargetMount</i>; off = always the rider). A slain mount leaves the rider <b>dismounted</b> at base speed (lance doubling lost). Large footprint → enforced 10-ft spacing and a double-size token (rider shown as an inner pip).<br>
+    • <b>C5 — Flee harmful zones + full ability scores</b>: soldiers standing in an active Burning Entanglement / Black Tentacles area now use their move to <b>withdraw from the hazard</b> instead of standing in it. These zones are difficult terrain (speed halved, non-stacking with entanglement), so escape can span rounds; grappled soldiers must break free first and can't flee while held. Soldier cards now carry full scores — <b>Str, Dex, Con, Wis</b>, BAB, and Fort/Ref/Will — editable per unit in the Armies tab and shown in the inspector.
     </div></div>
   <div class="card"><h3>PF1e Rule Interpretations (RAW toggles)</h3><div class="grid3" id="rulesGrid"></div></div>
   <div class="card"><h3>Key RAW notes</h3>
@@ -249,7 +250,8 @@ border-radius:7px;padding:6px 10px;font-size:12px;margin-top:8px;display:none}
     • <b>Point-Blank Shot</b>: +1 attack AND +1 damage within 30 ft. <b>Rapid Shot</b>: +1 attack at −2 to all (full attack only; only a 5-ft step afterwards). <b>Rapid Reload</b>: reduces crossbow reload action grade by one step.<br>
     • <b>Spacing & lateral slide</b>: each soldier occupies one 5-ft square (Large creatures & mounted cavalry occupy 10-ft squares); movement is collision-aware. When the square ahead is blocked, a soldier slides around it (±29°/±57°/±90° fan, greedy toward the goal, deterministic tie-break) so ranks keep spacing, flow past obstacles, and wider formations envelop narrower enemy flanks.<br>
     • <b>Attacks of opportunity</b>: RAW — provoked by <b>any</b> movement that is not a 5-ft step while inside a threatened area, whether retreating OR moving laterally. Each enemy threatening the origin square gets one AoO. Thinking soldiers take a 5-ft step when it reaches contact and only accept a provoking full move when there is no other option.<br>
-    • <b>Mounted cavalry</b>: a combined mount + rider entity. The rider has their own stat card; the mount has HP, barding + natural armor (its own AC) and provides the unit's speed. Melee blows strike the mount; archery and area spells strike the rider. When the mount falls, the rider fights on foot at base speed and the lance loses its mounted doubling. Large footprint forces 10-ft spacing and a double-size battlefield token.<br>
+    • <b>Mounted cavalry</b>: a combined mount + rider entity. The rider has their own stat card; the mount has HP, barding + natural armor (its own AC) and provides the unit's speed. Each hit strikes a <b>random</b> part of the pair — 50% the mount, 50% the rider (toggle <i>cavTargetMount</i>). When the mount falls, the rider fights on foot at base speed and the lance loses its mounted doubling. Large footprint forces 10-ft spacing and a double-size battlefield token.<br>
+    • <b>Fleeing hazards</b>: a free soldier standing in an active Burning Entanglement or Black Tentacles area uses its move to withdraw from the hazard. These areas are difficult terrain (speed halved, never stacking with entanglement), so escaping a wide zone can take several rounds. Grappled soldiers must first break free (standard action) and cannot flee while held; escaping entanglement is a Strength check (move action, or full-round under strict RAW).<br>
     • <b>Unit orders</b>: <b>Envelop</b> — excess files of a wider front sweep around the enemy's flanks. <b>Reform front</b — cautious half-speed advance so survivors can close files and re-establish the line after losses.
     </div></div>
 </div>
@@ -313,10 +315,10 @@ const PRESETS={
  elite:{label:"Elite Swordsmen",count:40,front:10,spacing:5,beh:"advance",melee:"longsword",ranged:null,
    p:{hp:34,bab:6,str:16,dex:14,con:14,wis:12,armor:7,shield:2,nat:0,ref:5,fort:6,will:4,spd:20,size:0},feats:{}},
  cavalry:{label:"Mounted Shock Cavalry",count:30,front:6,spacing:10,beh:"advance",melee:"lance",ranged:null,mounted:true,
-   p:{hp:20,bab:4,str:14,dex:14,armor:5,shield:2,nat:0,ref:3,fort:5,will:2,spd:30,size:0},
+   p:{hp:20,bab:4,str:14,dex:14,con:14,wis:10,armor:5,shield:2,nat:0,ref:3,fort:5,will:2,spd:30,size:0},
    mount:{hp:24,armor:2,nat:4,spd:50},feats:{}},
  ogres:{label:"Ogre Brutes",count:20,front:5,spacing:10,beh:"advance",melee:"ogreclub",ranged:null,
-   p:{hp:45,bab:4,str:21,dex:10,armor:4,shield:0,nat:2,ref:3,fort:7,will:3,spd:40,size:1},feats:{}}
+   p:{hp:45,bab:4,str:21,dex:10,con:16,wis:9,armor:4,shield:0,nat:2,ref:3,fort:7,will:3,spd:40,size:1},feats:{}}
 };
 const FORMATIONS={
  wall:{label:"Shield Wall (1 rank)",f:c=>c,s:5},
@@ -442,7 +444,7 @@ function createBattle(cfg,seed,silent){
     const x=Math.max(4,Math.min(cfg.world.w-4,ax-dir*(l*sp)));
     const y=Math.max(4,Math.min(cfg.world.h-4,ay+(f-(F-1)/2)*sp));
     const s={id:b.soldiers.length,army:ai,unit:u,unitName:u.preset,slot:{f,l},ru,x,y,sx:x,sy:y,
-     hp:u.p.hp,maxHp:u.p.hp,bab:u.p.bab,str:u.p.str,dex:u.p.dex,strMod:pm,dexMod:dm,ref:u.p.ref,fort:u.p.fort,will:u.p.will,
+     hp:u.p.hp,maxHp:u.p.hp,bab:u.p.bab,str:u.p.str,dex:u.p.dex,con:u.p.con||12,wis:u.p.wis||10,strMod:pm,dexMod:dm,ref:u.p.ref,fort:u.p.fort,will:u.p.will,
      ac,baseAc:ac,speed:u.mounted?mnt.spd:u.p.spd,riderSpeed:u.p.spd,size:u.p.size,sizeMod:u.p.size?-1:0,reach:natural*(reachW?2:1),
      beh:u.beh,feats:u.feats||{},meleeW:u.melee,rangedW:u.ranged,mounted:!!u.mounted,
      mountHp:u.mounted?mnt.hp:0,mountMaxHp:u.mounted?mnt.hp:0,mountAc:u.mounted?mountAc:0,
@@ -497,9 +499,36 @@ function acRanged(b,t){let ac=acEff(t);
   for(const q of b.soldiers){if(!q.dead&&q.unit===u&&q.slot.l===t.slot.l-1&&q.slot.f===t.slot.f){ac+=4;break;}}}
  return ac;}
 function effSpeed(b,s){let v=s.speed+(s.haste>0?30:0);
- if(s.states.entangled!=null)v*=0.5;
- for(const ar of b.areas)if(ar.active&&ar.type==="burningEntanglement"&&inArea(ar,s.x,s.y)){v*=0.5;break;}
+ // Difficult terrain halves speed, but never stacks: being entangled while
+ // standing in burning brambles or tentacles still only halves movement once.
+ let difficult=(s.states.entangled!=null);
+ if(!difficult){for(const ar of b.areas){
+  if(ar.active&&(ar.type==="burningEntanglement"||ar.type==="blackTentacles")&&inArea(ar,s.x,s.y)){difficult=true;break;}}}
+ if(difficult)v*=0.5;
  return Math.max(5,v);}
+// C5: the first ACTIVE harmful area (burning entanglement / black tentacles)
+// containing the point, or null.
+function harmfulAreaAt(b,x,y){
+ for(const ar of b.areas){if(!ar.active)continue;
+  if(ar.type!=="burningEntanglement"&&ar.type!=="blackTentacles")continue;
+  if(inArea(ar,x,y))return ar;}
+ return null;
+}
+// C5: spend this soldier's move to get OUT of the harmful area it is standing
+// in. We head straight away from the area's origin, far enough to clear the
+// edge plus a small buffer. Difficult terrain (halved via effSpeed) limits how
+// far the soldier can get in a single move — a soldier deep in a wide zone may
+// need several rounds to escape, exactly as at the table.
+function fleeHarm(b,s){
+ const ar=harmfulAreaAt(b,s.x,s.y);
+ if(!ar)return false;
+ const d=Math.hypot(s.x-ar.x,s.y-ar.y);
+ const edge=(ar.shape==="burst")?(ar.r||0):(ar.len||40);
+ const need=Math.max(5,edge-d+5);
+ const ang=Math.atan2(s.y-ar.y,s.x-ar.x);
+ moveTowardPoint(b,s,s.x+Math.cos(ang)*need,s.y+Math.sin(ang)*need,effSpeed(b,s),null);
+ return true;
+}
 /* ================= 8. FORMATION MOVEMENT ================= */
 // I1: rotated slot positions — depth extends backward from anchor along the
 // formation's facing direction; frontage runs perpendicular to it.
@@ -708,9 +737,9 @@ function applyDamage(b,s,dmg,cause,attacker){
 }
 function meleeAttack(b,s,t,bonus,label){
  const roll=d20(b);const nat=roll;
- // C4: melee blows against a mounted soldier strike the MOUNT — its own AC
- // and HP pool. (Ranged fire and area spells still aim at the rider.)
- const hitMount=t.mounted&&t.mountHp>0&&R().cavTargetMount;
+ // C4: blows against a mounted soldier strike a RANDOM part of the combined
+ // mount+rider entity — 50% the mount (its own AC & HP pool), 50% the rider.
+ const hitMount=t.mounted&&t.mountHp>0&&R().cavTargetMount&&b.rng()<0.5;
  const ac=hitMount?t.mountAc:acEff(t);
  let hit=false;
  if(R().natRules&&nat===1)hit=false;
@@ -769,14 +798,16 @@ function rangedAttack(b,s,t,penExtra){
  if(R().intoMelee){for(const e of b.soldiers){if(e.dead||e.army===s.army)continue;
    if(Math.hypot(e.x-t.x,e.y-t.y)<=e.reach){into=true;break;}}}
  if(into&&s.feats.preciseShot)into=false;
+ // C4: shots at a mounted soldier hit a RANDOM part of the mount+rider pair.
+ const hitMount=t.mounted&&t.mountHp>0&&R().cavTargetMount&&b.rng()<0.5;
  const ab=(w.thr?s.strMod:s.dexMod);
  // B4: grappled -2 attack now also applied (was only entangled)
  const bonus=s.bab+ab-pen-(into?4:0)+(s.states.entangled!=null?-2:0)+(s.states.grappled!=null?-2:0)+(s.haste>0?1:0)+(s.bless>0?1:0)
   +(s.feats.pbs&&d<=30?1:0)+(penExtra||0);
- const roll=d20(b);const nat=roll;const ac=acRanged(b,t);
+ const roll=d20(b);const nat=roll;const ac=hitMount?t.mountAc:acRanged(b,t);
  let hit=false;
  if(R().natRules&&nat===1)hit=false;else if(R().natRules&&nat===20)hit=true;else hit=(roll+bonus)>=ac;
- if(!hit){log(b,b.round,"ranged",`Ranged: #${s.id} ${w.n} (${Math.round(d)}ft, −${pen}${into?", −4 into melee":""}) rolls ${roll}+${bonus} — miss`);return;}
+ if(!hit){log(b,b.round,"ranged",`Ranged: #${s.id} ${w.n} (${Math.round(d)}ft, −${pen}${into?", −4 into melee":""}) rolls ${roll}+${bonus} vs AC ${ac} — miss${hitMount?" (aimed at mount)":""}`);return;}
  let dmg=dice(b,w.d[0],w.d[1]);
  if(w.bow||w.thr)dmg+=s.strMod;
  // B3: Point-Blank Shot adds +1 to BOTH attack and damage within 30 ft (was only attack)
@@ -785,6 +816,16 @@ function rangedAttack(b,s,t,penExtra){
  if(nat>=w.t){if(!R().critConfirm)crit=true;else{const c=d20(b);if((R().natRules&&c===20)||c+bonus>=ac)crit=true;}}
  if(crit)dmg*=w.m;
  dmg=Math.max(1,Math.floor(dmg));
+ if(hitMount){
+  t.mountHp-=dmg;s.dmg+=dmg;
+  log(b,b.round,"ranged",`Ranged: #${s.id} ${w.n} (${Math.round(d)}ft) strikes #${t.id}'s MOUNT (AC ${ac}) — ${dmg}${crit?" (CRIT!)":""}`);
+  slog(b,s,`R${b.round}: shot hit mount for ${dmg}`);
+  if(t.mountHp<=0){t.mountHp=0;t.mounted=false;t.speed=t.riderSpeed;
+   log(b,b.round,"death",`🐎 #${t.id}'s mount is shot down — the rider fights on foot! (speed ${t.speed} ft)`);
+   slog(b,t,`R${b.round}: mount shot down — dismounted`);}
+  else slog(b,t,`R${b.round}: mount took ${dmg} (${t.mountHp}/${t.mountMaxHp} left)`);
+  return;
+ }
  log(b,b.round,"ranged",`Ranged: #${s.id} ${w.n} (${Math.round(d)}ft) rolls ${roll}+${bonus} — HIT ${dmg}${crit?" (CRIT!)":""}`);
  slog(b,s,`R${b.round}: shot hit for ${dmg}`);slog(b,t,`R${b.round}: shot for ${dmg}`);
  applyDamage(b,t,dmg,w.n,s);
@@ -845,6 +886,17 @@ function soldierTurn(b,s){
    else{log(b,b.round,"spell",`🌿 #${s.id} fails Str check (${roll}+${s.strMod} vs DC ${ar.dc})`);
     if(full)return;}
   }
+ }
+ // C5: FLEE HARMFUL ZONES — a soldier who is free to move but standing inside an
+ // active burning-entanglement or black-tentacles area uses its move to withdraw
+ // from the hazard instead of soaking damage where it stands. Grappled soldiers
+ // already spent their action trying to escape above, so they stay put. Difficult
+ // terrain (handled in effSpeed) means escaping a wide zone can take several rounds.
+ if(s.states.grappled==null&&harmfulAreaAt(b,s.x,s.y)){
+  const fx=s.x,fy=s.y;
+  fleeHarm(b,s);
+  if(Math.hypot(s.x-fx,s.y-fy)>0.5){s.noMove=true;   // move spent on the withdrawal
+   slog(b,s,`R${b.round}: withdrew from hazard`);}
  }
  // melee in reach?
  let mt=nearestEnemy(b,s,s.reach);
@@ -1260,7 +1312,7 @@ function renderInspector(s){
  <div class="row" style="margin-top:6px">${states.join(" ")||'<span class="note">no conditions</span>'}</div>
  <div class="kv" style="margin-top:8px">
   <span>BAB</span><span>+${s.bab}</span><span>Size</span><span>${sizeLabel} (${s.sizeMod>=0?"+":""}${s.sizeMod} atk/CMD)</span>
-  <span>Str / Dex</span><span>${s.str} / ${s.dex}</span>
+  <span>Str / Dex / Con / Wis</span><span>${s.str} / ${s.dex} / ${s.con} / ${s.wis}</span>
   <span>AC (eff)</span><span>${acEff(s)} (base ${s.ac})</span><span>CMD</span><span>${cmdEff(s)}</span>
   <span>Ref / Fort / Will</span><span>${refEff(s)} / ${s.fort} / ${s.will}</span><span>Speed</span><span>${s.speed} ft${s.haste>0?" (+30 hasted)":""}</span>
   <span>Melee</span><span>${W[s.meleeW].n} (reach ${s.reach} ft${s.mounted&&W[s.meleeW].n==="Lance"?" • mounted":""})</span><span>Ranged</span><span>${s.rangedW?W[s.rangedW].n+" ("+W[s.rangedW].rng+" ft inc., max "+(W[s.rangedW].rng*10)+" ft)":"—"}</span>
@@ -1469,6 +1521,8 @@ function renderArmies(){
       <label>BAB</label><input type="number" class="p-bab" value="${u.p.bab}" style="width:50px">
       <label>Str</label><input type="number" class="p-str" value="${u.p.str}" style="width:50px">
       <label>Dex</label><input type="number" class="p-dex" value="${u.p.dex}" style="width:50px">
+      <label>Con</label><input type="number" class="p-con" value="${u.p.con||12}" style="width:50px">
+      <label>Wis</label><input type="number" class="p-wis" value="${u.p.wis||10}" style="width:50px">
       <label>Speed</label><input type="number" class="p-spd" value="${u.p.spd}" style="width:56px"></div>
      <div class="row"><label>Armor</label><input type="number" class="p-armor" value="${u.p.armor}" style="width:50px">
       <label>Shield</label><input type="number" class="p-shield" value="${u.p.shield}" style="width:50px">
@@ -1511,6 +1565,7 @@ function renderArmies(){
     u.oy=parseInt(d.querySelector(".u-oy").value)||0;
     u.p.hp=parseInt(d.querySelector(".p-hp").value)||1;u.p.bab=parseInt(d.querySelector(".p-bab").value)||0;
     u.p.str=parseInt(d.querySelector(".p-str").value)||10;u.p.dex=parseInt(d.querySelector(".p-dex").value)||10;
+    u.p.con=parseInt(d.querySelector(".p-con").value)||12;u.p.wis=parseInt(d.querySelector(".p-wis").value)||10;
     u.p.spd=parseInt(d.querySelector(".p-spd").value)||30;u.p.armor=parseInt(d.querySelector(".p-armor").value)||0;
     u.p.shield=parseInt(d.querySelector(".p-shield").value)||0;u.p.nat=parseInt(d.querySelector(".p-nat").value)||0;
     u.p.size=parseInt(d.querySelector(".p-size").value)||0;
