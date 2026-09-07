@@ -1,36 +1,47 @@
 {
-  "name": "sandbox-workspace",
+  "name": "vtt-serverless",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "Serverless browser-only Virtual Tabletop with strategic-scale battles",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx,.svelte",
+    "format": "prettier --write src",
+    "size": "node scripts/size-check.js"
   },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.0.0",
   "dependencies": {
-    "@dnd-kit/core": "^6.1.0",
-    "@dnd-kit/sortable": "^8.0.0",
-    "@dnd-kit/utilities": "^3.2.2",
-    "@supabase/supabase-js": "^2.98.0",
-    "canvas-confetti": "^1.9.3",
-    "date-fns": "^2.30.0",
-    "framer-motion": "^11.16.1",
-    "lucide-react": "^0.294.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.8.0",
-    "recharts": "^2.10.0",
-    "uuid": "^9.0.1"
+    "@msgpack/msgpack": "^3.0.0-beta2",
+    "@sveltejs/vite-plugin-svelte": "^3.0.0",
+    "@tanstack/virtual-core": "^3.0.0-beta.74",
+    "fflate": "^0.8.2",
+    "idb": "^8.0.0",
+    "mqtt": "^5.3.5",
+    "nostr-tools": "^2.3.2",
+    "pixi.js": "^8.20.1",
+    "svelte": "^4.2.20",
+    "xoshiro128": "^0.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.7",
-    "@types/canvas-confetti": "^1.6.4",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
-    "@types/uuid": "^9.0.7",
-    "@vitejs/plugin-react": "^4.3.4",
-    "tailwindcss": "^4.1.7",
-    "typescript": "^5.7.0",
-    "vite": "^6.3.5"
+    "@playwright/test": "^1.42.1",
+    "@types/node": "^20.11.28",
+    "@typescript-eslint/eslint-plugin": "^7.1.1",
+    "@typescript-eslint/parser": "^7.1.1",
+    "eslint": "^8.57.0",
+    "jsdom": "^24.0.0",
+    "prettier": "^3.2.5",
+    "prettier-plugin-svelte": "^3.2.2",
+    "typescript": "^5.4.2",
+    "vite": "^5.1.6",
+    "vite-plugin-singlefile": "^2.0.1",
+    "vitest": "^1.3.1"
   }
 }
